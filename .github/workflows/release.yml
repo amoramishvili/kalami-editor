@@ -1,0 +1,78 @@
+# Runs on every push to main: tests, then updates the demo.
+# When package.json has a version without a release yet, it also publishes that version.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - name: Update the demo
+        run: |
+          mkdir -p site/dist
+          cp dist/kalami.global.js THIRD-PARTY-LICENSES.txt site/dist/
+          sed 's#\.\./dist/#dist/#g' demo/index.html > site/index.html
+          touch site/.nojekyll
+          cd site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Publish demo"
+          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" gh-pages
+      - name: Create the GitHub release
+        id: release
+        run: |
+          version=$(node -p "require('./package.json').version")
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "v$version" <<< "$existing"; then
+            echo "v$version is already released"
+            exit 0
+          fi
+          npm pack
+          gh release create "v$version" "kalami-editor-$version.tgz" dist/kalami.global.js --target "$GITHUB_SHA" --generate-notes
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+  # Off until the repository variable NPM_PUBLISH is "true". Signs in through npm trusted publishing, without a token.
+  npm:
+    needs: release
+    if: needs.release.outputs.tag != '' && vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.release.outputs.tag }}
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.tgz'
+      - run: npm publish ./*.tgz

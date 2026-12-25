@@ -5,15 +5,15 @@ A free, open-source (MIT) WYSIWYG rich text editor for React, Vue, Angular and p
 **[Live demo](https://amoramishvili.github.io/kalami-editor/)**
 
 ```sh
-npm install kalami-editor
+npm install https://github.com/amoramishvili/kalami-editor/releases/download/v0.1.0/kalami-editor-0.1.0.tgz
 ```
 
-Without a build step, load the single file from a CDN: `https://cdn.jsdelivr.net/npm/kalami-editor`.
+Without a build step, download `kalami.global.js` from the [latest release](https://github.com/amoramishvili/kalami-editor/releases/latest).
 
 ## Quick start
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/kalami-editor"></script>
+<script src="kalami.global.js"></script>
 <textarea id="body" name="body"></textarea>
 <script>
   const editor = Kalami.createEditor({ element: document.getElementById("body") });
@@ -191,5 +191,7 @@ npm install
 npm run build   # dist/
 npm test        # browser tests; first run: npx playwright install chromium
 ```
+
+To release, run `npm version patch` (or `minor`, `major`) on `main`, then `git push`. GitHub Actions tests it and publishes the release.
 
 License: MIT. Licenses of the packages inside `kalami.global.js`: `THIRD-PARTY-LICENSES.txt`.
