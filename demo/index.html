@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kalami editor demo</title>
+<meta name="claude:search" content="Live demo of kalami-editor, a free WYSIWYG HTML rich text editor similar to TinyMCE and CKEditor. Type and format text, tables and images, inject your own JavaScript plugins (icons, modals, dropdowns, Google Calendar and Analytics events) into the running editor, and watch the HTML output. Ink-blue notebook styling.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,700&display=swap">
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#fff, #11131c); --ink: light-dark(#161a2b, #e9ebf5); --soft: light-dark(#566, #a9b0c6);
+  --blue: light-dark(#1f3bb3, #22358f); --line: light-dark(#d3d8ea, #333a55); --field: light-dark(#eef1fb, #1a1e2d); --red: #ff5a5f; --act: light-dark(#1f3bb3, #a9b8ff) }
+:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Source Sans 3", system-ui, sans-serif; overflow-x: clip }
+.in { max-width: 1160px; margin: auto; padding: 0 20px }
+header { color: #fff; padding: 44px 0 150px; background:
+  linear-gradient(90deg, transparent 0 max(8px, calc(50% - 600px)), var(--red) 0 calc(max(8px, calc(50% - 600px)) + 2px), transparent 0),
+  repeating-linear-gradient(transparent 0 31px, rgb(255 255 255 / .16) 31px 32px), var(--blue) }
+h1, h2 { font-family: "Source Serif 4", serif; line-height: 1.15; margin: 0 }
+h1 { font-size: clamp(34px, 6vw, 52px) }
+header p { margin: 12px 0 0; max-width: 60ch }
+h2 { font-size: 28px; margin-bottom: 8px }
+#editor { margin-top: -118px }
+.kal.kal { color-scheme: inherit; --kal-min-height: 330px; --kal-max-height: 520px; --kal-accent: var(--act); --kal-font: "Source Sans 3", system-ui, sans-serif; box-shadow: 0 10px 34px rgb(10 16 50 / .16) }
+section { padding: 56px 0 0 } section:last-of-type { padding-bottom: 64px }
+section p { margin: 0 0 18px; max-width: 68ch; color: var(--soft) }
+.two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px }
+.page button { min-height: 44px; padding: 8px 16px; font: inherit; color: inherit; cursor: pointer; background: none; border: 1px solid var(--line); border-radius: 8px }
+.page button:hover { border-color: var(--act) } .page button[aria-pressed=true] { background: var(--field); border-color: var(--act) }
+.page button.go { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600 }
+:is(.page button, .page textarea, .page summary):focus-visible { outline: 3px solid var(--red); outline-offset: 2px }
+.page textarea, pre { width: 100%; margin: 0; padding: 16px; font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 8px; tab-size: 2 }
+.page textarea { height: 380px; resize: vertical; white-space: pre; overflow: auto; font-size: 16px }
+pre { overflow: auto; max-height: 420px; white-space: pre-wrap; overflow-wrap: anywhere }
+#msg { min-height: 26px; margin: 10px 0 0; color: var(--ink) }
+#list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 20px }
+#list li { break-inside: avoid; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); font-size: 15px; min-height: 44px }
+#list .mine { font-weight: 600; color: var(--act) }
+#list button { border: 0; min-width: 44px; padding: 0; font-size: 20px }
+@media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr) } header { padding-top: 32px } }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Kalami</h1>
+  <p>A free HTML editor where every feature is a plugin. Write some text, then paste your own code below and its button appears on the toolbar at once.</p>
+</div></header>
+
+<main class="in">
+  <div id="editor"></div>
+
+  <div class="page">
+  <section>
+    <h2>Inject a plugin into the running editor</h2>
+    <p>Pick an example, change the code as you like and press Inject. A plugin with the same name replaces the earlier one.</p>
+    <div class="two">
+      <div>
+        <div class="row" id="presets"></div>
+        <textarea id="code" spellcheck="false" aria-label="Plugin code"></textarea>
+        <div class="row" style="margin: 12px 0 0"><button class="go" id="run">Inject</button></div>
+        <p id="msg" role="status"></p>
+      </div>
+      <div>
+        <h3 style="margin: 0 0 6px">Installed plugins</h3>
+        <p>Built-in ones can be removed too.</p>
+        <ul id="list"></ul>
+        <div class="row" style="margin-top: 14px"><button id="reset">Bring back built-in ones</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Result</h2>
+    <p>What <code>editor.getHTML()</code> and <code>editor.getMarkdown()</code> return, updated on each change.</p>
+    <div class="row" id="formats"></div>
+    <pre id="out"></pre>
+  </section>
+
+  <section>
+    <h2>Add it to your project</h2>
+    <div class="row" id="tabs"></div>
+    <pre id="snippet"></pre>
+  </section>
+  </div>
+</main>
+
+<script src="../dist/kalami.global.js"></script>
+<script id="p-button" type="text/plain">
+// An icon can be SVG markup, an image address, the name of a built-in icon,
+// or CSS classes of an icon font such as "fa-solid fa-star".
+editor.use({
+  name: "today",
+  commands: {
+    today: () => (state, dispatch) => {
+      dispatch?.(state.tr.insertText(new Date().toLocaleDateString("en-GB")));
+      return true;
+    },
+  },
+  shortcuts: { "Mod-Shift-d": "today" },
+  toolbar: {
+    today: {
+      label: "Insert today's date",
+      command: "today",
+      shortcut: "Mod-Shift-d",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+    },
+  },
+});
+</script>
+<script id="p-modal" type="text/plain">
+// editor.ui.modal() opens a dialog and returns a promise with the values.
+// For your own DOM, pass `content` and `buttons` instead of `fields`.
+const escape = (s) => s.replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
+editor.use({
+  name: "cta",
+  toolbar: {
+    cta: {
+      label: "Call to action",
+      text: () => "Call to action",
+      async onClick() {
+        const v = await editor.ui.modal({
+          title: "Call to action",
+          fields: [
+            { name: "text", label: "Text", value: "Book a table" },
+            { name: "url", label: "Address", type: "url", value: "https://example.com" },
+            { name: "icon", label: "Icon", type: "select", options: ["calendar", "phone", "cart"] },
+          ],
+          validate: (v) => (v.text ? null : "Enter the text"),
+        });
+        if (v) editor.insertHTML(
+          `<span data-icon="${v.icon}"></span> <a href="${escape(v.url)}"><b>${escape(v.text)}</b></a>`);
+      },
+    },
+  },
+});
+</script>
+<script id="p-dropdown" type="text/plain">
+// A dropdown in one call. `items` can be a list or a function that loads it.
+editor.use(Kalami.dropdown({
+  name: "people",
+  label: "People",
+  search: true,
+  items: async () => {
+    // In your project: const users = await (await fetch("/api/users")).json();
+    await new Promise((done) => setTimeout(done, 500));
+    const users = [
+      { name: "Nino", role: "Designer" },
+      { name: "Giorgi", role: "Copywriter" },
+      { name: "Mariam", role: "Developer" },
+    ];
+    return users.map((u) => ({
+      label: u.name,
+      description: u.role,
+      html: `<b>@${u.name}</b>`,
+    }));
+  },
+}));
+</script>
+<script id="p-calendar" type="text/plain">
+// Sample events. To read a real calendar, use:
+//   load: Kalami.googleCalendarLoader({ calendarId: "...", apiKey: "..." })
+editor.use(Kalami.googleCalendar({
+  load: () => [
+    { id: "1", title: "Design review", start: "2027-01-11T11:00", location: "Meeting room 2",
+      url: "https://calendar.google.com/" },
+    { id: "2", title: "Launch", start: "2027-01-20T10:00", location: "Tbilisi" },
+    { id: "3", title: "Public holiday", start: "2027-03-08" },
+  ],
+}));
+</script>
+<script id="p-analytics" type="text/plain">
+// Put the cursor in a link, then choose the event it should send when clicked.
+// On the published page, call Kalami.trackGoogleEvents().
+editor.use(Kalami.googleAnalytics({
+  events: [
+    { name: "generate_lead", label: "Contact request" },
+    { name: "sign_up", label: "Registration" },
+    { name: "begin_checkout", label: "Purchase started", params: { currency: "GEL" } },
+  ],
+}));
+</script>
+<script id="p-callout" type="text/plain">
+// A new kind of block, with its command, shortcut and styles.
+editor.use({
+  name: "callout",
+  nodes: {
+    callout: {
+      content: "block+", group: "block", defining: true,
+      parseDOM: [{ tag: "div.callout" }],
+      toDOM: () => ["div", { class: "callout" }, 0],
+    },
+  },
+  commands: {
+    callout: () => (state, dispatch) => {
+      const { lift, wrapIn } = Kalami.pm.commands;
+      return editor.isActive("callout")
+        ? lift(state, dispatch)
+        : wrapIn(state.schema.nodes.callout)(state, dispatch);
+    },
+  },
+  shortcuts: { "Mod-Alt-c": "callout" },
+  toolbar: {
+    callout: { label: "Callout", command: "callout", isActive: () => editor.isActive("callout") },
+  },
+  styles: `.callout { margin: 0 0 .75em; padding: 14px 18px;
+    border-radius: 8px; background: #ffe9a8; color: #3d2c00 }
+    .callout > :last-child { margin-bottom: 0 }`,
+});
+</script>
+<script id="p-icons" type="text/plain">
+// Your own icons: some to insert into the text, some to replace on the toolbar.
+editor.use(Kalami.contentIcons({
+  icons: {
+    dot: `<svg viewBox="0 0 24 24" width="1em" height="1em"><circle cx="12" cy="12" r="8" fill="#e5484d"/></svg>`,
+  },
+}));
+
+editor.use({
+  name: "myToolbarIcons",
+  icons: {
+    bold: `<svg viewBox="0 0 24 24"><text x="4" y="20" font-size="21" font-weight="900" fill="currentColor">B</text></svg>`,
+  },
+});
+</script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const CONTENT = `<h2>Meeting notes</h2>
+<p>This is <strong>sample</strong> text, so change it freely. Select a word and use the <em>toolbar</em> or the keyboard, for example <code>Ctrl+B</code>. Here is <a href="https://example.com">a link</a> to try events on.</p>
+<ul><li>Type <code>#</code> and a space at the start of a line for a heading</li><li>A dash and a space start a list</li><li>Paste Markdown and it is formatted at once</li></ul>
+<table><tbody><tr><th>Task</th><th>Who</th><th>Due</th></tr><tr><td>Agree on the design</td><td>Nino</td><td>Monday</td></tr><tr><td>Write the texts</td><td>Giorgi</td><td>Wednesday</td></tr></tbody></table>
+<p></p>`;
+  const PRESETS = { button: "Button with an icon", modal: "Modal", dropdown: "Dropdown", calendar: "Google Calendar", analytics: "Google Analytics", callout: "Custom block", icons: "Own icons" };
+  const SNIPPETS = {
+    "HTML": `<script src="kalami.global.js"><\/script>\n\n<textarea id="body" name="body"></textarea>\n<script>\n  const editor = Kalami.createEditor({\n    element: document.getElementById("body"),\n    extraPlugins: [myPlugin],\n  });\n<\/script>`,
+    "Web component": `import "kalami-editor/element";\n\n<kalami-editor name="body" value="<p>Hello</p>"></kalami-editor>`,
+    "React": `import { KalamiEditor } from "kalami-editor/react";\n\n<KalamiEditor value={html} onChange={setHtml} extraPlugins={[myPlugin]} />`,
+    "Vue": `import { KalamiEditor } from "kalami-editor/vue";\n\n<KalamiEditor v-model="html" :options="{ extraPlugins: [myPlugin] }" />`,
+    "Angular": `// examples/kalami-editor.component.ts: copy it into your project\n\n<kalami-angular [(ngModel)]="html" [options]="{ extraPlugins: [myPlugin] }" />`,
+  };
+  const builtin = Kalami.defaultPlugins();
+
+  const boot = (saved) => {
+    const editor = (window.editor = Kalami.createEditor({
+      element: $("editor"), locale: "en", content: saved.html ?? CONTENT, plugins: builtin, placeholder: "Start writing…",
+    }));
+    let format = "HTML";
+    const show = () => ($("out").textContent = format === "HTML" || !editor.has("markdown") ? editor.getHTML() : editor.getMarkdown());
+    const list = () => $("list").replaceChildren(...editor.plugins.filter((n) => n !== "base").reverse().map((name) => {
+      const li = document.createElement("li");
+      const remove = Object.assign(document.createElement("button"), { textContent: "×", onclick: () => editor.remove(name) });
+      remove.setAttribute("aria-label", `${name}: remove`);
+      const label = Object.assign(document.createElement("span"), { textContent: name });
+      if (!builtin.some((p) => p.name === name)) label.className = "mine";
+      li.append(label, remove);
+      return li;
+    }));
+    editor.on("change", show);
+    editor.on("plugins", list);
+    show();
+    list();
+    $("code").value = saved.code ?? $("p-button").textContent.trim();
+    window.claude?.hot?.snapshot?.(() => ({ html: editor.getHTML(), code: $("code").value }));
+
+    const say = (text) => ($("msg").textContent = text);
+    $("run").onclick = () => {
+      let problem = null;
+      const failed = (e) => { problem = e.message; e.preventDefault(); };
+      addEventListener("error", failed);
+      // An inline script rather than eval, which strict pages do not allow.
+      const before = editor.plugins.length;
+      const script = document.createElement("script");
+      script.textContent = `{\n${$("code").value}\n}`;
+      document.body.append(script);
+      script.remove();
+      removeEventListener("error", failed);
+      say(problem ? `Not injected: ${problem}` : editor.plugins.length > before ? "Injected. See the toolbar above." : "Updated.");
+      if (!problem) $("editor").scrollIntoView({ block: "center" });
+    };
+    $("reset").onclick = () => {
+      for (const p of builtin) if (!editor.has(p.name)) editor.use(p);
+      say("");
+    };
+    const choices = (box, names, pick) => {
+      const buttons = names.map((name) => {
+        const b = Object.assign(document.createElement("button"), { type: "button", textContent: PRESETS[name] ?? name });
+        b.onclick = () => {
+          for (const x of buttons) x.setAttribute("aria-pressed", x === b);
+          pick(name);
+        };
+        return b;
+      });
+      box.append(...buttons);
+      return buttons;
+    };
+    choices($("presets"), Object.keys(PRESETS), (name) => { $("code").value = $(`p-${name}`).textContent.trim(); say(""); })[0].setAttribute("aria-pressed", !saved.code);
+    choices($("formats"), ["HTML", "Markdown"], (name) => { format = name; show(); })[0].click();
+    choices($("tabs"), Object.keys(SNIPPETS), (name) => ($("snippet").textContent = SNIPPETS[name]))[0].click();
+  };
+  const hot = window.claude?.hot;
+  hot?.ready ? hot.ready((d) => boot(d ?? {})) : boot(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

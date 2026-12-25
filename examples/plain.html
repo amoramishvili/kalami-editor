@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>kalami-editor in plain HTML</title>
+<script src="../dist/kalami.global.js"></script>
+<body style="max-width: 860px; margin: 40px auto; font-family: sans-serif">
+
+<h2>textarea</h2>
+<form onsubmit="event.preventDefault(); out.textContent = new FormData(this).get('body')">
+  <textarea id="body" name="body">&lt;p&gt;Hello, &lt;strong&gt;world&lt;/strong&gt;!&lt;/p&gt;</textarea>
+  <button>Send</button>
+</form>
+<pre id="out"></pre>
+
+<h2>&lt;kalami-editor&gt;</h2>
+<kalami-editor name="comment" toolbar="bold italic link | bulletList orderedList" placeholder="Comment…"></kalami-editor>
+
+<script>
+  Kalami.createEditor({ element: document.getElementById("body") });
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{
+  "name": "kalami-editor",
+  "version": "0.1.0",
+  "description": "Free, framework-agnostic WYSIWYG HTML editor where every feature is an injectable plugin.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "unpkg": "./dist/kalami.global.js",
+  "jsdelivr": "./dist/kalami.global.js",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./element": {
+      "types": "./dist/types/adapters/element-auto.d.ts",
+      "default": "./dist/element.js"
+    },
+    "./react": {
+      "types": "./dist/types/adapters/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./vue": {
+      "types": "./dist/types/adapters/vue.d.ts",
+      "default": "./dist/vue.js"
+    },
+    "./global": "./dist/kalami.global.js"
+  },
+  "sideEffects": [
+    "./dist/element.js",
+    "./dist/kalami.global.js"
+  ],
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-LICENSES.txt"
+  ],
+  "scripts": {
+    "build": "node build.mjs && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "marked": "^18.4.4",
+    "prosemirror-commands": "^1.7.3",
+    "prosemirror-dropcursor": "^1.8.4",
+    "prosemirror-gapcursor": "^1.4.1",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-inputrules": "^1.7.0",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.26.0",
+    "prosemirror-schema-list": "^1.6.1",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-tables": "^1.8.5",
+    "prosemirror-transform": "^1.13.1",
+    "prosemirror-view": "^1.45.0",
+    "turndown": "^7.2.5"
+  },
+  "devDependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@types/react": "^19.3.4",
+    "@types/turndown": "^5.0.6",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.63.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rxjs": "^7.8.2",
+    "typescript": "^7.1.2",
+    "vue": "^3.5.48",
+    "zone.js": "^0.16.4"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": ">=3.3"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  }
+}
