@@ -1,6 +1,6 @@
 {
   "name": "kalami-editor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Free, open-source WYSIWYG rich text editor for React, Vue, Angular and plain JavaScript. A TinyMCE and CKEditor alternative where every feature is a plugin.",
   "keywords": [
     "wysiwyg",
