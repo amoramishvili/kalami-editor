@@ -1,15 +1,19 @@
 # kalami-editor
 
-A free (MIT) WYSIWYG HTML editor in the spirit of TinyMCE and CKEditor. Every feature, built-in ones included, is a plugin on one API. The core depends on no framework. The engine is [ProseMirror](https://prosemirror.net) (MIT).
+A free, open-source (MIT) WYSIWYG rich text editor for React, Vue, Angular and plain JavaScript, in the spirit of TinyMCE and CKEditor. It reads and writes HTML and Markdown. Every feature, built-in ones included, is a plugin on one API. The core depends on no framework. The engine is [ProseMirror](https://prosemirror.net) (MIT).
 
 **[Live demo](https://amoramishvili.github.io/kalami-editor/)**
 
-The package is not on npm yet. Install it from its folder with `npm install ../kalami-editor`, or use the single file `dist/kalami.global.js`.
+```sh
+npm install kalami-editor
+```
+
+Without a build step, load the single file from a CDN: `https://cdn.jsdelivr.net/npm/kalami-editor`.
 
 ## Quick start
 
 ```html
-<script src="kalami.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/kalami-editor"></script>
 <textarea id="body" name="body"></textarea>
 <script>
   const editor = Kalami.createEditor({ element: document.getElementById("body") });
@@ -82,7 +86,7 @@ editor.remove("today");
 | `proseMirror` | Raw ProseMirror plugins, when the above is not enough |
 | `requires` | Plugins that must be present |
 
-A plugin with the same name replaces the earlier one, built-in ones included. A broken plugin makes `use()` throw and leaves the editor as it was. Full example: [examples/callout-plugin.js](examples/callout-plugin.js); types: [src/types.ts](src/types.ts).
+A plugin with the same name replaces the earlier one, built-in ones included. A broken plugin makes `use()` throw and leaves the editor as it was. Full example: [examples/callout-plugin.js](https://github.com/amoramishvili/kalami-editor/blob/main/examples/callout-plugin.js); types: [src/types.ts](https://github.com/amoramishvili/kalami-editor/blob/main/src/types.ts).
 
 Take ProseMirror from `kalami-editor` (`import { pm } from "kalami-editor"` or `Kalami.pm`), so that only one copy loads.
 

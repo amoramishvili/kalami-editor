@@ -1,7 +1,38 @@
 {
   "name": "kalami-editor",
   "version": "0.1.0",
-  "description": "Free, framework-agnostic WYSIWYG HTML editor where every feature is an injectable plugin.",
+  "description": "Free, open-source WYSIWYG rich text editor for React, Vue, Angular and plain JavaScript. A TinyMCE and CKEditor alternative where every feature is a plugin.",
+  "keywords": [
+    "wysiwyg",
+    "editor",
+    "rich-text-editor",
+    "wysiwyg-editor",
+    "html-editor",
+    "text-editor",
+    "richtext",
+    "markdown",
+    "markdown-editor",
+    "prosemirror",
+    "react",
+    "vue",
+    "angular",
+    "web-component",
+    "javascript",
+    "typescript",
+    "tinymce-alternative",
+    "ckeditor-alternative",
+    "plugins",
+    "georgian"
+  ],
+  "author": "amo ramishvili",
+  "homepage": "https://amoramishvili.github.io/kalami-editor/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amoramishvili/kalami-editor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/amoramishvili/kalami-editor/issues"
+  },
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -42,7 +73,8 @@
   "scripts": {
     "build": "node build.mjs && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "marked": "^18.4.4",
